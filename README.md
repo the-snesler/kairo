@@ -4,7 +4,6 @@ Kairo is a self-hosted calendar workspace for ordinary Google events, Todoist ta
 
 <img width="1710" height="1074" alt="4FD409AD-0E28-4094-B67F-A00BEFD57C57" src="https://github.com/user-attachments/assets/7ef9740d-ea02-46c6-bb96-4f638bfd380b" />
 
-
 ## Start locally
 
 Requires Node 24 and pnpm 10. Copy `.env.example` to `.env`, then set `BETTER_AUTH_SECRET` and `ENCRYPTION_KEY` to separate random values of at least 32 characters. Put your Google OAuth web client ID and secret in `.env`, or point `GOOGLE_OAUTH_CLIENT_FILE` at its JSON file. Set `TODOIST_CLIENT_ID` and `TODOIST_CLIENT_SECRET` from your Todoist app.
@@ -25,6 +24,8 @@ docker compose up -d
 This pulls the image CI publishes to `ghcr.io/the-snesler/kairo:latest` on every push to `main`. To build locally instead, swap `image:` for the commented `build: .` lines in `compose.yaml` and run `docker compose up --build -d`.
 
 The app and worker share the database in the `kairo-data` volume. Set `BETTER_AUTH_URL` to the exact HTTPS URL used in your browser when deploying behind a reverse proxy. Forward requests and response headers, including cookies and `Origin`, to port 3000. Serve HTTPS at the proxy; do not put this app directly on a public HTTP origin. Keep the encryption key and SQLite backup together; credentials cannot be decrypted without that key.
+
+If an authenticating proxy (Authelia, Authentik, oauth2-proxy, Cloudflare Access, etc.) already guards Kairo, set `DISABLE_AUTH=true` to skip Kairo's own login. Every request then acts as the single owner, created automatically if none exists. The `/api/auth` endpoints return 404 and the Sign out button is hidden. Anyone who can reach port 3000 gets full access, so make sure only the proxy can reach the container. `BETTER_AUTH_URL` still has to match the public URL, because OAuth redirects use it.
 
 The JSON client file is ignored by Git and Docker. For Docker, put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, or mount your JSON file into the container and set `GOOGLE_OAUTH_CLIENT_FILE` to that in-container path.
 

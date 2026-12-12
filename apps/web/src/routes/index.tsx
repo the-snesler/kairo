@@ -41,7 +41,7 @@ const isoDate = (value: string) => new Date(value).toISOString()
 function Home() {
   const viewer = Route.useLoaderData()
   if (!viewer.user) return <AuthPage setup={viewer.needsSetup} />
-  return <Dashboard user={viewer.user} />
+  return <Dashboard user={viewer.user} authDisabled={viewer.authDisabled} />
 }
 
 function AuthPage({ setup }: { setup: boolean }) {
@@ -125,7 +125,13 @@ function AuthPage({ setup }: { setup: boolean }) {
   )
 }
 
-function Dashboard({ user }: { user: { id: string; name: string; email: string } }) {
+function Dashboard({
+  user,
+  authDisabled,
+}: {
+  user: { id: string; name: string; email: string }
+  authDisabled: boolean
+}) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()))
   const [visibleDays, setVisibleDays] = useState<Date[]>(() =>
@@ -627,17 +633,19 @@ function Dashboard({ user }: { user: { id: string; name: string; email: string }
                 </div>
               ))}
             </div>
-            <div className="settings-group">
-              <h3>Account</h3>
-              <button
-                onClick={async () => {
-                  await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' })
-                  location.reload()
-                }}
-              >
-                Sign out
-              </button>
-            </div>
+            {!authDisabled && (
+              <div className="settings-group">
+                <h3>Account</h3>
+                <button
+                  onClick={async () => {
+                    await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' })
+                    location.reload()
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -20,7 +20,7 @@ import type { CalendarEvent, RecurringEventPatch, RecurringScope } from '../feat
 import type { TaskSummary } from '../features/tasks/types'
 import { geminiConnected } from './ai-connection'
 import { setCalendarRoleForUser } from './calendar-settings'
-import { getAuthStatus, getSession, requireUser } from './auth'
+import { authDisabled, getAuthStatus, getSession, requireUser } from './auth'
 import {
   clientForCalendar,
   connectionCanWrite,
@@ -66,6 +66,7 @@ export async function getViewerImpl() {
   const session = await getSession()
   return {
     needsSetup: status.needsSetup,
+    authDisabled,
     user: session?.user ? { id: session.user.id, name: session.user.name, email: session.user.email } : null,
   }
 }
